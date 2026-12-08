@@ -74,6 +74,34 @@ describe('classifyAisle & normalizeItemKey', () => {
     assert.equal(classifyAisle('paper towels'), 'Household & Other');
   });
 
+  it('supports custom aisle keyword overrides with priority over built-in keywords', () => {
+    const custom = {
+      tahini: 'Pantry & Dry Goods' as const,
+      'Miso Paste': 'Spices & Condiments' as const,
+      tomato: 'Pantry & Dry Goods' as const,
+      '   ': 'Frozen' as const,
+    };
+
+    assert.equal(classifyAisle('roasted tahini', custom), 'Pantry & Dry Goods');
+    assert.equal(classifyAisle('white miso paste', custom), 'Spices & Condiments');
+    // Overrides built-in Produce match for "tomato"
+    assert.equal(classifyAisle('sun-dried tomato', custom), 'Pantry & Dry Goods');
+    // Falls back to built-in keywords when no custom override matches
+    assert.equal(classifyAisle('fresh spinach', custom), 'Produce');
+    // Ignores whitespace-only custom keys and falls back to default
+    assert.equal(classifyAisle('paper towels', custom), 'Household & Other');
+  });
+
+  it('forwards custom aisle keyword overrides from parseIngredientLine', () => {
+    const parsed = parseIngredientLine('2 tbsp white miso paste', {
+      'miso paste': 'Spices & Condiments',
+    });
+    assert.equal(parsed.quantity, 2);
+    assert.equal(parsed.unit, 'tbsp');
+    assert.equal(parsed.item, 'white miso paste');
+    assert.equal(parsed.aisle, 'Spices & Condiments');
+  });
+
   it('normalizes singular/plural forms', () => {
     assert.equal(normalizeItemKey('Tomatoes', 'can'), normalizeItemKey('tomato', 'can'));
     assert.equal(normalizeItemKey('Berries', 'cup'), normalizeItemKey('berry', 'cup'));

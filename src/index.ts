@@ -9,6 +9,8 @@ export type GroceryAisle =
   | 'Beverages'
   | 'Household & Other';
 
+export type AisleKeywordOverrides = Record<string, GroceryAisle>;
+
 export interface ParsedIngredient {
   raw: string;
   quantity: number | null;
@@ -150,9 +152,21 @@ const AISLE_KEYWORDS: { aisle: GroceryAisle; words: string[] }[] = [
 
 /**
  * Classifies an ingredient or grocery item into a standard supermarket aisle.
+ * Optional custom keyword-to-aisle overrides are checked before built-in keywords.
  */
-export function classifyAisle(itemText: string): GroceryAisle {
+export function classifyAisle(
+  itemText: string,
+  customKeywords?: AisleKeywordOverrides
+): GroceryAisle {
   const lower = itemText.toLowerCase();
+  if (customKeywords) {
+    for (const [keyword, aisle] of Object.entries(customKeywords)) {
+      const normalized = keyword.trim().toLowerCase();
+      if (normalized && lower.includes(normalized)) {
+        return aisle;
+      }
+    }
+  }
   for (const group of AISLE_KEYWORDS) {
     if (group.words.some((w) => lower.includes(w))) {
       return group.aisle;
@@ -190,7 +204,10 @@ function parseNumericToken(token: string): number | null {
 /**
  * Parses a single natural-language recipe ingredient line into structured data.
  */
-export function parseIngredientLine(rawLine: string): ParsedIngredient {
+export function parseIngredientLine(
+  rawLine: string,
+  customKeywords?: AisleKeywordOverrides
+): ParsedIngredient {
   const raw = rawLine.replace(/^[\s•*\-–]+/, '').trim();
   if (!raw) {
     return { raw: '', quantity: null, unit: '', item: '', aisle: 'Household & Other' };
@@ -231,7 +248,7 @@ export function parseIngredientLine(rawLine: string): ParsedIngredient {
     quantity: quantity !== null ? Math.round(quantity * 100) / 100 : null,
     unit,
     item,
-    aisle: classifyAisle(item),
+    aisle: classifyAisle(item, customKeywords),
   };
 }
 
