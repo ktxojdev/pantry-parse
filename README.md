@@ -4,7 +4,17 @@ A zero-dependency TypeScript parser for natural-language recipe ingredient lines
 
 ## Installation
 
+Install directly from GitHub:
+
 ```bash
+npm install github:ktxojdev/pantry-parse
+```
+
+Or via GitHub Packages (`https://npm.pkg.github.com`):
+
+```bash
+# In your .npmrc:
+# @ktxojdev:registry=https://npm.pkg.github.com
 npm install @ktxojdev/pantry-parse
 ```
 
@@ -35,6 +45,10 @@ const aisle = classifyAisle('paper towels');
 - `classifyAisle(itemText: string): GroceryAisle` — Maps an item string to one of 9 supermarket aisles.
 - `normalizeItemKey(item: string, unit: string): string` — Produces a normalized deduplication key (`singularItem::unit`).
 - `mergeIngredients(ingredients: MergeIngredientInput[]): MergedIngredient[]` — Scales quantities by `multiplier`, merges matching items, tracks `sources`, and sorts by aisle then item name.
+
+## Contributing
+
+Contributions are welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md) and check open [`good first issue`](https://github.com/ktxojdev/pantry-parse/labels/good%20first%20issue) tickets.
 
 ## License
 

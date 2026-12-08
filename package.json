@@ -1,6 +1,6 @@
 {
   "name": "@ktxojdev/pantry-parse",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency TypeScript recipe ingredient parser, aisle classifier, and shopping list merger",
   "type": "module",
   "main": "./dist/index.js",
@@ -34,7 +34,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ktxojdev/pantry-parse.git"
+    "url": "git+https://github.com/ktxojdev/pantry-parse.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
   },
   "bugs": {
     "url": "https://github.com/ktxojdev/pantry-parse/issues"
