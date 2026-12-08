@@ -1,0 +1,47 @@
+{
+  "name": "@ktxojdev/pantry-parse",
+  "version": "1.0.0",
+  "description": "Zero-dependency TypeScript recipe ingredient parser, aisle classifier, and shopping list merger",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "recipe",
+    "ingredient",
+    "parser",
+    "grocery",
+    "shopping-list",
+    "typescript",
+    "zero-dependencies"
+  ],
+  "author": "Omar Murad <ktxojgle@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ktxojdev/pantry-parse.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ktxojdev/pantry-parse/issues"
+  },
+  "homepage": "https://github.com/ktxojdev/pantry-parse#readme",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}
