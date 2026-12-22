@@ -39,6 +39,13 @@ const UNICODE_FRACTIONS: Record<string, number> = {
   '⅞': 0.875,
 };
 
+const WORD_QUANTITIES = new Map<string, number>([
+  ['a', 1], ['an', 1], ['one', 1], ['two', 2], ['three', 3],
+  ['four', 4], ['five', 5], ['six', 6], ['seven', 7], ['eight', 8],
+  ['nine', 9], ['ten', 10], ['eleven', 11], ['twelve', 12],
+  ['half', 0.5], ['quarter', 0.25],
+]);
+
 const UNIT_ALIASES: Record<string, string> = {
   tbsp: 'tbsp',
   tablespoon: 'tbsp',
@@ -206,6 +213,13 @@ export function parseIngredientLine(rawLine: string): ParsedIngredient {
   if (qtyMatch) {
     quantity = parseNumericToken(qtyMatch[1]);
     remainder = qtyMatch[2].trim();
+  } else if (!/^half\s+(?:and|&)\s+half\b/i.test(raw)) {
+    // Only consume a whole word, never the start of an item like "five-spice".
+    const word = raw.match(/^([a-z]+)(?:\s+|$)/i);
+    if (word) {
+      quantity = WORD_QUANTITIES.get(word[1].toLowerCase()) ?? null;
+      if (quantity !== null) remainder = raw.slice(word[0].length);
+    }
   }
 
   let unit = '';
