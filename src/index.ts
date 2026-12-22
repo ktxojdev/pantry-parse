@@ -46,6 +46,9 @@ const WORD_QUANTITIES = new Map<string, number>([
   ['half', 0.5], ['quarter', 0.25],
 ]);
 
+// Here the first word describes the product, not how much to buy.
+const NUMBERED_PRODUCT = /^(?:half\s+(?:and|&)\s+half|five\s+spice\s+powder|four\s+cheese\s+blend)\b/i;
+
 const UNIT_ALIASES: Record<string, string> = {
   tbsp: 'tbsp',
   tablespoon: 'tbsp',
@@ -213,12 +216,17 @@ export function parseIngredientLine(rawLine: string): ParsedIngredient {
   if (qtyMatch) {
     quantity = parseNumericToken(qtyMatch[1]);
     remainder = qtyMatch[2].trim();
-  } else if (!/^half\s+(?:and|&)\s+half\b/i.test(raw)) {
+  } else if (!NUMBERED_PRODUCT.test(raw)) {
+    // "a half cup" is half a cup, but "a half and half" is one item.
+    const afterArticle = raw.replace(/^a\s+/i, '');
+    const text = /^(?:half|quarter)\s/i.test(afterArticle) && !NUMBERED_PRODUCT.test(afterArticle)
+      ? afterArticle
+      : raw;
     // Only consume a whole word, never the start of an item like "five-spice".
-    const word = raw.match(/^([a-z]+)(?:\s+|$)/i);
+    const word = text.match(/^([a-z]+)(?:\s+|$)/i);
     if (word) {
       quantity = WORD_QUANTITIES.get(word[1].toLowerCase()) ?? null;
-      if (quantity !== null) remainder = raw.slice(word[0].length);
+      if (quantity !== null) remainder = text.slice(word[0].length);
     }
   }
 
