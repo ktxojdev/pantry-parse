@@ -16,6 +16,73 @@ describe('parseIngredientLine', () => {
     assert.equal(parsed.aisle, 'Spices & Condiments');
   });
 
+  it('parses leading quantity words before identifying units and items', () => {
+    const cases = [
+      ['one onion', 1, '', 'onion'],
+      ['two cloves garlic', 2, 'clove', 'garlic'],
+      ['half cup milk', 0.5, 'cup', 'milk'],
+      ['quarter teaspoon salt', 0.25, 'tsp', 'salt'],
+      ['a pinch pepper', 1, 'pinch', 'pepper'],
+      ['An apple', 1, '', 'apple'],
+      ['• TWO   cups flour, sifted', 2, 'cup', 'flour'],
+    ] as const;
+    for (const [line, quantity, unit, item] of cases) {
+      const parsed = parseIngredientLine(line);
+      assert.equal(parsed.quantity, quantity, line);
+      assert.equal(parsed.unit, unit, line);
+      assert.equal(parsed.item, item, line);
+    }
+  });
+
+  it('recognizes the whole numbers from one through twelve', () => {
+    const words = [
+      'one', 'two', 'three', 'four', 'five', 'six',
+      'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+    ];
+    words.forEach((word, i) => {
+      assert.equal(parseIngredientLine(word + ' eggs').quantity, i + 1, word);
+    });
+  });
+
+  it('keeps number words in product names, even after an explicit quantity', () => {
+    for (const item of ['five spice powder', 'four cheese blend', 'Five Spice Powder']) {
+      const plain = parseIngredientLine(item);
+      assert.equal(plain.quantity, null, item);
+      assert.equal(plain.item, item);
+      const counted = parseIngredientLine('2 ' + item);
+      assert.equal(counted.quantity, 2);
+      assert.equal(counted.item, item);
+    }
+    assert.equal(parseIngredientLine('four cheese slices').quantity, 4);
+    assert.equal(parseIngredientLine('five spice jars').quantity, 5);
+  });
+
+  it('reads a fraction after an article unless it starts a product name', () => {
+    for (const [line, quantity, unit, item] of [
+      ['a half cup milk', 0.5, 'cup', 'milk'],
+      ['a quarter teaspoon salt', 0.25, 'tsp', 'salt'],
+      ['A HALF   cup milk', 0.5, 'cup', 'milk'],
+      ['a half and half', 1, '', 'half and half'],
+      ['a half-and-half', 1, '', 'half-and-half'],
+    ] as const) {
+      const parsed = parseIngredientLine(line);
+      assert.equal(parsed.quantity, quantity, line);
+      assert.equal(parsed.unit, unit, line);
+      assert.equal(parsed.item, item, line);
+    }
+  });
+
+  it('leaves ingredient names intact when they start with or contain a quantity word', () => {
+    const items = ['half and half', 'Half & Half', 'half-and-half', 'five-spice powder', 'anise', 'quartered tomatoes'];
+    for (const item of items) {
+      const parsed = parseIngredientLine(item);
+      assert.equal(parsed.quantity, null, item);
+      assert.equal(parsed.item, item);
+    }
+    assert.equal(parseIngredientLine('half and half').aisle, 'Dairy & Eggs');
+    assert.equal(parseIngredientLine('1 cup half and half').item, 'half and half');
+  });
+
   it('parses Unicode fractions and mixed Unicode numbers', () => {
     const half = parseIngredientLine('½ cup milk');
     assert.equal(half.quantity, 0.5);
